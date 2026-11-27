@@ -104,6 +104,36 @@
     toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
   }
 
+  // ---------- In-page confirm and text boxes ----------
+  // Used instead of the browser's built-in pop-ups, which some hosting frames block.
+  function ask(opts) {
+    var d = document.getElementById("askDialog");
+    if (!d.showModal) {
+      return Promise.resolve(opts.input ? window.prompt(opts.message, opts.value || "") : window.confirm(opts.message));
+    }
+    document.getElementById("askTitle").textContent = opts.title || "Are you sure?";
+    document.getElementById("askMsg").textContent = opts.message || "";
+    document.getElementById("askOk").textContent = opts.ok || "OK";
+    var okBtn = document.getElementById("askOk");
+    okBtn.className = "btn " + (opts.danger ? "btn-danger" : "btn-primary");
+    var field = document.getElementById("askField");
+    var input = document.getElementById("askInput");
+    field.hidden = !opts.input;
+    input.value = opts.value || "";
+    d.returnValue = "";
+    return new Promise(function (resolve) {
+      d.addEventListener("close", function () {
+        var yes = d.returnValue === "ok";
+        resolve(opts.input ? (yes ? input.value : null) : yes);
+      }, { once: true });
+      d.showModal();
+      if (opts.input) { input.focus(); input.select(); } else { okBtn.focus(); }
+    });
+  }
+  document.getElementById("askInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("askDialog").close("ok"); }
+  });
+
   // ---------- Project switcher ----------
   function renderProjectSelect() {
     var sel = document.getElementById("projectSelect");
@@ -321,13 +351,18 @@
       var p = activeProject();
       var s = STEPS[stepIndex(currentStepId())];
       var r = stepRecord(p, s.id);
+      var finish = function () {
+        r.done = !r.done;
+        save();
+        toast(r.done ? "Step " + (stepIndex(s.id) + 1) + " marked done" : "Step marked as not done");
+        renderStep(s.id);
+      };
       if (!r.done && countChecked(p, s) < s.checklist.length) {
-        if (!confirm("Some tasks are not checked yet. Mark this step done anyway?")) return;
+        ask({ title: "Some tasks are not checked", message: "Mark this step done anyway?", ok: "Mark done" })
+          .then(function (yes) { if (yes) finish(); });
+      } else {
+        finish();
       }
-      r.done = !r.done;
-      save();
-      toast(r.done ? "Step " + (stepIndex(s.id) + 1) + " marked done" : "Step marked as not done");
-      renderStep(s.id);
     }
   });
 
@@ -382,20 +417,24 @@
     var proj = state.projects.filter(function (x) { return x.id === pid; })[0];
     if (!proj) return;
     var act = btn.getAttribute("data-act");
+    var after = function () { save(); renderProjectList(); render(); };
     if (act === "open") {
       state.activeProjectId = pid;
+      after();
     } else if (act === "rename") {
-      var v = prompt("New title for this book:", proj.title);
-      if (!v || !v.trim()) return;
-      proj.title = v.trim();
+      ask({ title: "Rename book", message: "New title for this book:", input: true, value: proj.title, ok: "Save" }).then(function (v) {
+        if (!v || !v.trim()) return;
+        proj.title = v.trim();
+        after();
+      });
     } else if (act === "delete") {
-      if (!confirm('Delete "' + proj.title + '" and all its progress and notes? Export first if you want a backup.')) return;
-      state.projects = state.projects.filter(function (x) { return x.id !== pid; });
-      if (state.activeProjectId === pid) state.activeProjectId = state.projects[0] ? state.projects[0].id : null;
+      ask({ title: "Delete this book?", message: 'This removes "' + proj.title + '" and all its progress and notes. Export first if you want a backup.', ok: "Delete", danger: true }).then(function (yes) {
+        if (!yes) return;
+        state.projects = state.projects.filter(function (x) { return x.id !== pid; });
+        if (state.activeProjectId === pid) state.activeProjectId = state.projects[0] ? state.projects[0].id : null;
+        after();
+      });
     }
-    save();
-    renderProjectList();
-    render();
   });
   function addProjectFromDialog() {
     var input = document.getElementById("newProjectName");
@@ -413,12 +452,32 @@
   });
 
   // ---------- Export / Import ----------
+  // When the walkthrough runs as a hosted page on claude.ai, files must be saved
+  // through the host's save feature. When opened as a plain file, use a normal download.
+  var hostDownloads = null;
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("downloads").then(function (d) { hostDownloads = d; }, function () {});
+  }
+
   document.getElementById("exportBtn").addEventListener("click", function () {
     var payload = { app: "book-writing-profit-system", exportVersion: 1, exportedAt: new Date().toISOString(), data: state };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var json = JSON.stringify(payload, null, 2);
+    var filename = "book-writing-progress-" + new Date().toISOString().slice(0, 10) + ".json";
+    if (hostDownloads) {
+      hostDownloads.save({ filename: filename, data: json }).then(function () {
+        toast("Backup saved");
+      }, function (err) {
+        var code = err && err.code;
+        if (code === "declined") toast("Backup not saved");
+        else if (code === "rate_limited") toast("A save is already waiting. Try again in a moment.");
+        else toast("Saving files is not available here. Download the walkthrough file to export.");
+      });
+      return;
+    }
+    var blob = new Blob([json], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "book-writing-progress-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -439,7 +498,14 @@
       } catch (e) { incoming = null; }
       if (!isValidState(incoming)) { toast("That file is not a progress backup from this walkthrough."); return; }
       var names = incoming.projects.map(function (x) { return x.title; }).join(", ");
-      if (!confirm("Import " + incoming.projects.length + " book project(s): " + names + "?\n\nA book that is already here will be replaced by the version in the file. Other books stay as they are.")) return;
+      ask({ title: "Import progress?", message: "Book projects in this file: " + names + ".\n\nA book that is already here will be replaced by the version in the file. Other books stay as they are.", ok: "Import" }).then(function (yes) {
+        if (yes) applyImport(incoming);
+      });
+    };
+    reader.readAsText(f);
+  });
+
+  function applyImport(incoming) {
       incoming.projects.forEach(function (ip) {
         var idx = -1;
         state.projects.forEach(function (x, k) { if (x.id === ip.id) idx = k; });
@@ -453,9 +519,7 @@
       save();
       render();
       toast("Progress imported");
-    };
-    reader.readAsText(f);
-  });
+  }
 
   // ---------- Router ----------
   function currentStepId() {

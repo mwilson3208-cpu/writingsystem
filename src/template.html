@@ -54,6 +54,21 @@
   </form>
 </dialog>
 
+<dialog id="askDialog" aria-labelledby="askTitle">
+  <form method="dialog" class="dialog-body" id="askForm">
+    <h2 id="askTitle"></h2>
+    <p id="askMsg"></p>
+    <div class="field" id="askField" hidden>
+      <label for="askInput" class="sr-only">Your answer</label>
+      <div class="row"><input type="text" id="askInput" autocomplete="off"></div>
+    </div>
+    <div class="dialog-actions">
+      <button type="submit" class="btn btn-ghost" value="cancel" id="askCancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" value="ok" id="askOk">OK</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="application/json" id="appData">{{DATA_JSON}}</script>

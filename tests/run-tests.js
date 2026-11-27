@@ -21,6 +21,11 @@ function check(name, cond, extra) {
   results.push({ name, ok: !!cond, extra });
   console.log((cond ? "PASS " : "FAIL ") + name + (extra ? "  (" + extra + ")" : ""));
 }
+async function answer(page, sel) {
+  await page.click(sel);
+  await page.waitForFunction(() => !document.getElementById("askDialog").open);
+  await page.waitForTimeout(150);
+}
 const build = () => execFileSync("node", [path.join(root, "build.js")], { stdio: "pipe" }).toString().trim();
 
 (async () => {
@@ -35,7 +40,7 @@ const build = () => execFileSync("node", [path.join(root, "build.js")], { stdio:
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-  page.on("dialog", async (d) => { d.type() === "prompt" ? await d.accept("Renamed Book") : await d.accept(); });
+  page.on("dialog", async (d) => { errors.push("A browser pop-up appeared: " + d.message()); await d.accept(); });
 
   try {
     await page.goto(fileUrl);
@@ -94,6 +99,7 @@ const build = () => execFileSync("node", [path.join(root, "build.js")], { stdio:
 
     // Mark done (with unchecked items, confirm accepted)
     await page.click("#doneBtn");
+    await answer(page, "#askOk");
     check("Step can be marked done", (await page.textContent("#statusRow")).includes("Done"));
     await page.goto(fileUrl + "#/");
     const pct = await page.textContent("#pctText");
@@ -113,8 +119,25 @@ const build = () => execFileSync("node", [path.join(root, "build.js")], { stdio:
     // Rename
     await page.click("#manageBtn");
     await page.click('#projectList li >> nth=0 >> [data-act="rename"]');
+    await page.fill("#askInput", "Renamed Book");
+    await page.press("#askInput", "Enter");
+    await page.waitForTimeout(150);
     await page.click("#projectsForm button[type=submit]");
     check("Project can be renamed", (await page.textContent("main h1")) === "Renamed Book");
+
+    // Delete: cancel keeps it, confirm removes it
+    await page.click("#manageBtn");
+    await page.fill("#newProjectName", "Throwaway Book");
+    await page.click("#addProjectBtn");
+    await page.click('#projectList li >> nth=2 >> [data-act="delete"]');
+    await answer(page, "#askCancel");
+    const keptCount = await page.locator("#projectList li").count();
+    await page.click('#projectList li >> nth=2 >> [data-act="delete"]');
+    await answer(page, "#askOk");
+    const afterDelete = await page.locator("#projectList li").count();
+    check("Delete asks first, and Cancel keeps the book", keptCount === 3 && afterDelete === 2, keptCount + " then " + afterDelete);
+    await page.click("#projectsForm button[type=submit]");
+    await page.selectOption("#projectSelect", projectA);
 
     // Export
     const [download] = await Promise.all([page.waitForEvent("download"), page.click("#exportBtn")]);
@@ -128,6 +151,7 @@ const build = () => execFileSync("node", [path.join(root, "build.js")], { stdio:
     await page.reload();
     check("After clearing the browser, the welcome screen returns", await page.locator("#welcomeForm").isVisible());
     await page.setInputFiles("#importFile", exportPath);
+    await answer(page, "#askOk");
     await page.waitForSelector("#pctText");
     const projCount = await page.locator("#projectSelect option").count();
     check("Import restores both projects", projCount === 2);
