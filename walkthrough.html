@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f5f5b">
+<title>Book Writing Profit System</title>
+<style>
+:root{--background:#f6f4ef;--surface:#ffffff;--surface-alt:#efece4;--text:#1c1b19;--text-muted:#55524b;--border:#d6d1c4;--accent:#1f5f5b;--accent-text:#ffffff;--accent-soft:#dcebe9;--done:#2f6b2f;--done-soft:#e1eedd;--progress:#8a5a00;--progress-soft:#f6ead2;--draft:#8a3b12;--draft-soft:#fbe4d6;--focus:#c2410c}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--background);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:1.55;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:20px 16px 40px;outline:none}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em}
+h1{font-size:1.75rem}
+h2{font-size:1.25rem}
+h3{font-size:1.05rem}
+p{margin:0 0 1em}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1[tabindex="-1"]:focus{outline:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:0;background:var(--surface);padding:8px 12px;z-index:20}
+.skip:focus{left:8px}
+.muted{color:var(--text-muted)}
+
+/* Top bar */
+.topbar{background:var(--accent);color:var(--accent-text);position:sticky;top:0;z-index:10}
+.topbar-inner{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.brand{color:var(--accent-text);text-decoration:none;font-weight:700;font-size:1.05rem}
+.project-switch{display:flex;gap:8px;align-items:center;flex:1 1 260px;justify-content:flex-end}
+.project-switch select{flex:1;min-width:0;max-width:320px;min-height:44px;font-size:16px;border-radius:8px;border:1px solid transparent;padding:0 10px;background:var(--surface);color:var(--text)}
+.topbar .btn-ghost{color:var(--accent-text);border-color:rgba(255,255,255,.6);background:transparent}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:10px;font-size:1rem;font-weight:600;font-family:inherit;cursor:pointer;border:2px solid var(--accent);text-decoration:none;line-height:1.2}
+.btn-primary{background:var(--accent);color:var(--accent-text)}
+.btn-ghost{background:var(--surface);color:var(--accent)}
+.btn-small{min-height:40px;padding:0 12px;font-size:.92rem}
+.btn-danger{border-color:var(--draft);color:var(--draft);background:var(--surface)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* Home */
+.hero p{color:var(--text-muted)}
+.progress-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin:16px 0 24px}
+.progress-label{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:8px;flex-wrap:wrap}
+.bar{height:14px;border-radius:99px;background:var(--surface-alt);overflow:hidden;border:1px solid var(--border)}
+.bar > span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.progress-sub{margin:10px 0 0;color:var(--text-muted);font-size:.95rem}
+.path{list-style:none;margin:0;padding:0;position:relative}
+.path li{margin:0 0 12px}
+.step-card{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--text);min-height:72px}
+a.step-card:hover{border-color:var(--accent)}
+.step-num{flex:0 0 44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--surface-alt);border:2px solid var(--border)}
+.status-done .step-num{background:var(--done);border-color:var(--done);color:#fff}
+.status-progress .step-num{border-color:var(--progress);color:var(--progress)}
+.step-main{flex:1;min-width:0}
+.step-title{font-weight:700;display:block}
+.step-meta{font-size:.92rem;color:var(--text-muted)}
+.chev{flex:0 0 auto;font-size:1.4rem;color:var(--text-muted)}
+.soon{opacity:.75;border-style:dashed}
+.badge{display:inline-block;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;vertical-align:middle}
+.badge-not{background:var(--surface-alt);color:var(--text-muted);border:1px solid var(--border)}
+.badge-progress{background:var(--progress-soft);color:var(--progress)}
+.badge-done{background:var(--done-soft);color:var(--done)}
+.badge-soon{background:var(--surface-alt);color:var(--text-muted);border:1px dashed var(--border)}
+.badge-draft{background:var(--draft-soft);color:var(--draft);font-size:.75rem}
+.more-soon{border:1px dashed var(--border);border-radius:14px;padding:14px 16px;color:var(--text-muted);text-align:center}
+
+/* Step screen */
+.crumbs{margin-bottom:12px}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+.step-head .eyebrow{font-size:.9rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.step-head .head-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 16px}
+.section > h2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.section p:last-child{margin-bottom:0}
+.section-done{border:2px solid var(--done);background:var(--done-soft)}
+.callout{border-left:5px solid var(--progress);background:var(--progress-soft)}
+.checklist{list-style:none;margin:0;padding:0}
+.check-item{border-top:1px solid var(--border);padding:12px 0}
+.check-item:first-child{border-top:0;padding-top:0}
+.check-row{display:flex;gap:12px;align-items:flex-start;cursor:pointer;min-height:48px}
+.check-row input{appearance:none;-webkit-appearance:none;flex:0 0 32px;width:32px;height:32px;margin:6px 0 0;border:2px solid var(--accent);border-radius:8px;background:var(--surface);cursor:pointer;display:grid;place-content:center}
+.check-row input::after{content:"";width:9px;height:16px;border:solid var(--accent-text);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px);display:none}
+.check-row input:checked{background:var(--accent)}
+.check-row input:checked::after{display:block}
+.check-text{flex:1;padding-top:8px}
+.check-title{font-weight:600}
+.check-row input:checked + .check-text .check-title{text-decoration:line-through;text-decoration-thickness:2px;color:var(--text-muted)}
+.check-body{margin:8px 0 0 0}
+.check-body p{color:var(--text)}
+.next-note{font-weight:600;color:var(--accent)}
+.prompt{border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);margin:12px 0;overflow:hidden}
+.prompt-head{padding:12px 14px 0}
+.prompt-head h3{margin-bottom:6px}
+.prompt-head p{font-size:.95rem}
+.prompt-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 12px}
+.prompt pre{margin:0;padding:14px;background:#1d1d1b;color:#f4f2ec;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;line-height:1.55;white-space:pre-wrap;word-wrap:break-word;max-height:420px;overflow:auto}
+.prompt pre mark{background:#f5c95c;color:#1d1d1b;border-radius:3px;padding:0 2px}
+.tools{list-style:none;margin:0;padding:0}
+.tools li{padding:10px 0;border-top:1px solid var(--border)}
+.tools li:first-child{border-top:0;padding-top:0}
+.tools a{font-weight:600;display:inline-flex;align-items:center;min-height:36px}
+.tools .tool-label{font-weight:600}
+.tools .tool-note{display:block;font-size:.93rem;color:var(--text-muted)}
+textarea{width:100%;min-height:150px;font:inherit;font-size:16px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);resize:vertical}
+.saved-note{font-size:.88rem;color:var(--text-muted);margin-top:6px;min-height:1.3em}
+.mark-done{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ready-hint{margin:0;font-weight:600;color:var(--done)}
+.nav{display:flex;gap:12px;justify-content:space-between;margin-top:24px}
+.nav .btn{flex:1}
+.nav .btn:only-child{flex:0 1 auto;margin-left:auto}
+
+/* Footer */
+.foot{border-top:1px solid var(--border);background:var(--surface)}
+.foot-inner{max-width:760px;margin:0 auto;padding:16px}
+.foot-actions{display:flex;gap:10px;flex-wrap:wrap}
+.foot-actions .btn{flex:1 1 160px}
+.foot-note{font-size:.9rem;color:var(--text-muted);margin:10px 0 0}
+
+/* Dialog */
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dialog-body{padding:20px}
+.project-list{list-style:none;margin:12px 0 16px;padding:0}
+.project-list li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--border)}
+.project-list .pname{flex:1 1 160px;font-weight:600;word-break:break-word}
+.project-list .pactive{font-size:.8rem;color:var(--done);font-weight:700}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0;min-height:48px;font-size:16px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)}
+.dialog-actions{display:flex;justify-content:flex-end;margin-top:16px}
+
+/* Welcome */
+.welcome{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-top:12px}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);background:var(--text);color:var(--background);padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:all .2s;max-width:calc(100vw - 32px);z-index:30}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (min-width:700px){
+  main{padding-top:32px}
+  .check-body{margin-left:44px}
+  h1{font-size:2.1rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/" id="brand">Book Writing Profit System</a>
+    <div class="project-switch">
+      <label for="projectSelect" class="sr-only">Book project</label>
+      <select id="projectSelect" aria-label="Book project"></select>
+      <button type="button" class="btn btn-ghost" id="manageBtn" aria-haspopup="dialog">Projects</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="foot-actions">
+      <button type="button" class="btn btn-ghost" id="exportBtn">Export progress</button>
+      <button type="button" class="btn btn-ghost" id="importBtn">Import progress</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <p class="foot-note">Your progress is saved in this browser on this device. Export a backup now and then, or to move to another device.</p>
+  </div>
+</footer>
+
+<dialog id="projectsDialog" aria-labelledby="projectsTitle">
+  <form method="dialog" class="dialog-body" id="projectsForm">
+    <h2 id="projectsTitle">Book projects</h2>
+    <p class="muted">Each book has its own progress and notes.</p>
+    <ul class="project-list" id="projectList"></ul>
+    <div class="field">
+      <label for="newProjectName">New book title</label>
+      <div class="row">
+        <input type="text" id="newProjectName" autocomplete="off" placeholder="Working title">
+        <button type="button" class="btn btn-primary" id="addProjectBtn">Add</button>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="submit" class="btn btn-ghost" value="close">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="appData">{"settings":{"title":"Book Writing Profit System","tagline":"Your step-by-step path from niche to published book and free course.","storageKey":"bwps-progress-v1"},"steps":[{"id":"niche-research","status":"ready","title":"Book Niche Research","why":{"text":"Find the nonfiction niches readers are already paying for and searching for, before you write a word. Amazon shows what people buy. Google Trends shows whether interest is rising, flat, or fading. Keep a niche only if it passes both.","draft":false},"before":{"text":"You need Google Chrome on a desktop with the Claude in Chrome extension installed and pinned (it requires a paid Claude plan), a spreadsheet or buildin.ai page for your results, and three to five topics you have real experience in. For every prompt: open the link, open the Claude side panel, paste the prompt, replace everything in [BRACKETS], and copy the table Claude returns into your tracker before you move on.","draft":false},"checklist":[{"id":"niche-candidate-list","number":"1.1","title":"Build your candidate list from Amazon's nonfiction lists","detail":null,"prompts":[{"id":"prompt-1a-best-seller-scan","title":"Prompt 1A: Best seller scan","intro":"Start with what is selling right now. Your goal is a list of 10 specific niches. A niche is a topic plus a reader, not a broad category. Open Kindle Nonfiction Best Sellers, then paste this into the Claude in Chrome side panel.","link":{"label":"Open Kindle Nonfiction Best Sellers","url":"https://www.amazon.com/Best-Sellers-Kindle-Store-Nonfiction/zgbs/digital-text/157325011"},"text":"I am researching nonfiction book niches for self-publishing. Work only on Amazon.com. Do not sign in, add anything to a cart, or buy anything.\n\nStart at https://www.amazon.com/Best-Sellers-Kindle-Store-Nonfiction/zgbs/digital-text/157325011\n\n1. Read the full Top 100 list on both pages. Note each book's rank, title, author, price, and number of ratings.\n2. In the left sidebar, open each of these Nonfiction subcategories one at a time and read its top 50 books. Use the closest matching names in the sidebar: [LIST 3 TO 5 SUBCATEGORIES THAT MATCH YOUR EXPERTISE, FOR EXAMPLE: BUSINESS, SELF-HELP, HEALTH]\n3. Group every book you saw into specific niches. A niche is a topic plus a reader, such as \"retirement planning for couples over 50\", not \"personal finance\".\n4. Ignore celebrity memoirs, books tied to a news event, and anything that sells only because of who the author is.\n\nReturn a table with these columns: Niche | Number of books seen | 2 or 3 example titles | Typical Kindle price | Lowest and highest rating count\n\nSort the table by number of books seen. Then list the 10 niches that look most open to a new self-published author, with a one-line reason for each.","draft":false},{"id":"prompt-1b-fresh-demand-check","title":"Prompt 1B: Fresh demand check","intro":"This confirms your niches have recent activity and surfaces topics you missed. Run it in the same side panel.","link":null,"text":"I am researching nonfiction book niches for self-publishing. Work only on Amazon.com. Do not sign in or buy anything.\n\n1. Go to https://www.amazon.com/gp/new-releases/digital-text/154606011/ and click Nonfiction in the left sidebar. Read the top 50 new releases.\n2. Go to https://www.amazon.com/gp/movers-and-shakers/digital-text and read the full list. Keep only the nonfiction titles.\n\nHere are my candidate niches:\n[PASTE YOUR 10 NICHES FROM PROMPT 1A]\n\nTell me:\n- Which of my niches show up in new releases or movers, with the titles that prove it\n- Any nonfiction topic not on my list that appears 3 or more times\n- Which of my niches show no fresh activity at all\n\nReturn a table: Niche | New release titles | Movers and Shakers titles | Verdict (Active, Quiet, or New find)","draft":false}],"next":{"text":"Carry your best five to eight niches into 1.2.","draft":false}},{"id":"niche-buyer-phrases","number":"1.2","title":"Find the phrases buyers type into Amazon","detail":{"text":"Type each of your five to eight niches into the Amazon search bar and write down the phrases Amazon suggests as you type. These are the words real buyers use. Record the strongest phrases for each niche in your tracker.","draft":true},"prompts":[],"next":null},{"id":"niche-demand-competition","number":"1.3","title":"Check demand and competition for each keyword","detail":{"text":"Search each phrase and study the top results. Note the Best Sellers Rank, the number of ratings, and how many of the results are strong, recent books. You want proof that people buy, with room left for a new author.","draft":true},"prompts":[],"next":null},{"id":"niche-google-trends","number":"1.4","title":"Validate each niche in Google Trends","detail":{"text":"Enter each niche in Google Trends with a five-year view. Note whether interest is rising, flat, or fading. Drop any niche that is clearly fading.","draft":true},"prompts":[],"next":null},{"id":"niche-rising-searches","number":"1.5","title":"Pull rising searches to find your book angle","detail":{"text":"For each niche that survived, open the related queries in Google Trends and look at the Rising list. Note any search that points to a specific reader or problem. That is often where your book angle is hiding.","draft":true},"prompts":[],"next":null},{"id":"niche-score-pick","number":"1.6","title":"Score the niches and pick one","detail":{"text":"Score each niche on the scorecard in the attached guide. Pick the one with the highest score that also clears the bar in Done when below.","draft":true},"prompts":[],"next":null}],"callouts":[{"label":"Read the numbers with care","text":"The thresholds in this step are starting benchmarks, not Amazon rules. Best Sellers Rank and Google Trends are both relative measures. Amazon is your proof that people pay. Google Trends is your proof that interest will last. Spot-check two or three books from each table yourself. The attached guide has the full notes.","draft":false}],"tools":[{"label":"Kindle Nonfiction Best Sellers","url":"https://www.amazon.com/Best-Sellers-Kindle-Store-Nonfiction/zgbs/digital-text/157325011","note":"Used in Prompt 1A.","draft":false},{"label":"Kindle New Releases","url":"https://www.amazon.com/gp/new-releases/digital-text/154606011/","note":"Used in Prompt 1B.","draft":false},{"label":"Kindle Movers and Shakers","url":"https://www.amazon.com/gp/movers-and-shakers/digital-text","note":"Used in Prompt 1B.","draft":false},{"label":"Google Trends","url":"https://trends.google.com/","note":"Used in 1.4 and 1.5.","draft":true},{"label":"Claude in Chrome extension","url":"https://claude.ai/chrome","note":"Requires a paid Claude plan. Install it and pin it to your toolbar.","draft":true},{"label":"Buildin","url":"https://buildin.ai/","note":"Or use any spreadsheet as your tracker.","draft":true},{"label":"Guide: Nonfiction Niche Demand Research, Amazon and Google Trends","url":null,"note":"Attached to Book Niche Research in your mind map. It holds the full notes and the scorecard.","draft":true}],"doneWhen":{"text":"One niche scores 26 or higher on the scorecard and has no 1 on Amazon demand or author fit. If nothing clears that bar, go back to 1.2 and test a narrower reader or problem.","draft":false}},{"id":"blueprint","status":"ready","title":"Book and Course Blueprint","why":{"text":"Turn your winning niche into a one-page blueprint. It names the reader, the promise, the title, and what goes in the book versus the free course.","draft":false},"before":{"text":"Have your winning niche from Step 1, its scorecard, and your Amazon and Google Trends tables in your tracker. Keep the top three to five books in your niche open in another tab. You will study them in 2.1.","draft":true},"checklist":[{"id":"blueprint-competitor-gaps","number":"2.1","title":"Find the gaps in competing books","detail":{"text":"Read the descriptions, tables of contents, and three-star reviews of the top books in your niche. List what readers say is missing, confusing, or out of date. Those gaps are your opening.","draft":true},"prompts":[],"next":null},{"id":"blueprint-reader-promise","number":"2.2","title":"Lock the reader and the promise","detail":{"text":"Write one sentence that names your specific reader and one sentence that states the result they get by the last page. Make both concrete enough that the wrong reader can tell the book is not for them.","draft":true},"prompts":[],"next":null},{"id":"blueprint-title","number":"2.3","title":"Choose the title and subtitle","detail":{"text":"Draft several title and subtitle pairs. Use the buyer phrases from 1.2 in the subtitle where they fit naturally. Pick the pair that states the promise most clearly.","draft":true},"prompts":[],"next":null},{"id":"blueprint-book-course-split","number":"2.4","title":"Split the book and the course","detail":{"text":"Make a two-column table: what goes in the book and what goes in the free course. The book delivers the promise on its own. The course adds the tools, templates, walkthroughs, or support that work better online. Nothing appears in both columns.","draft":true},"prompts":[],"next":null},{"id":"blueprint-one-page","number":"2.5","title":"Write the one-page blueprint","detail":{"text":"Put it all on one page: the reader, the promise, the title and subtitle, the gaps you will fill, and the book and course table. This page guides every step that follows.","draft":true},"prompts":[],"next":null}],"callouts":[],"tools":[{"label":"Claude","url":"https://claude.ai/","note":"Use one chat for this step. You will keep using it in Step 3.","draft":true}],"doneWhen":{"text":"You can say the reader, the promise, and the course in one sentence each, and nothing appears on both sides of the book and course table.","draft":false}},{"id":"outline","status":"ready","title":"Outline","why":{"text":"Turn the blueprint into a chapter-by-chapter outline that delivers the promise and places the course invitation where it helps the reader.","draft":false},"before":{"text":"Have your one-page blueprint from Step 2. Run all four prompts in the same Claude chat you used for Step 2, or paste the blueprint into a new chat first.","draft":false},"checklist":[{"id":"outline-chapter-map","number":"3.1","title":"Build the chapter map","detail":{"text":"List the chapters in order, each with a working title and the one job it does for the reader. The sequence should move the reader from where they start to the promise.","draft":true},"prompts":[],"next":null},{"id":"outline-chapter-detail","number":"3.2","title":"Detail each chapter","detail":{"text":"Under each chapter, add the main points, the example or story you will use, and the action the reader takes before moving on.","draft":true},"prompts":[],"next":null},{"id":"outline-course-invitations","number":"3.3","title":"Place the course invitations","detail":{"text":"Mark where the course helps the reader most: at the front of the book, inside three to five chapters where a tool or walkthrough adds real value, and at the end. Write one line for each that says what the reader gets.","draft":true},"prompts":[],"next":null},{"id":"outline-stress-test","number":"3.4","title":"Stress-test the outline","detail":{"text":"Check the outline against your blueprint. Cut or merge any chapter without a clear job. Confirm the book delivers the promise even if the reader never opens the course.","draft":true},"prompts":[],"next":null}],"callouts":[{"label":"Prompts for this step","text":"Your map mentions four prompts for this step. They are not in the current map export, so they will appear here once they are added.","draft":true}],"tools":[{"label":"Claude","url":"https://claude.ai/","note":"Use the same chat you used for Step 2, or start a new one and paste in your blueprint.","draft":true}],"doneWhen":{"text":"Every chapter has one job, the outline delivers the promise without the course, and the course is mentioned at the front, inside three to five chapters, and at the end.","draft":false}}],"builtAt":"2026-11-27"}</script>
+<script>
+(function () {
+  "use strict";
+
+  var APP = JSON.parse(document.getElementById("appData").textContent);
+  var SETTINGS = APP.settings;
+  var STEPS = APP.steps;
+  var KEY = SETTINGS.storageKey || "bwps-progress-v1";
+  var main = document.getElementById("main");
+  var storageOk = true;
+
+  // ---------- Storage ----------
+  // Progress is keyed by permanent step and checklist ids, never by position.
+  // Data for steps that no longer exist is kept, so it returns if a step comes back.
+  function emptyState() { return { version: 1, activeProjectId: null, projects: [] }; }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return emptyState();
+      var s = JSON.parse(raw);
+      return isValidState(s) ? s : emptyState();
+    } catch (e) {
+      storageOk = false;
+      return emptyState();
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {
+      if (storageOk) toast("This browser is not saving your progress. Use Export to keep a copy.");
+      storageOk = false;
+    }
+  }
+
+  function isValidState(s) {
+    return s && typeof s === "object" && Array.isArray(s.projects) &&
+      s.projects.every(function (p) { return p && typeof p.id === "string" && typeof p.title === "string"; });
+  }
+
+  var state = load();
+
+  function activeProject() {
+    var p = state.projects.filter(function (x) { return x.id === state.activeProjectId; })[0];
+    if (!p && state.projects.length) { p = state.projects[0]; state.activeProjectId = p.id; }
+    return p || null;
+  }
+
+  function stepRecord(project, stepId) {
+    if (!project.steps) project.steps = {};
+    if (!project.steps[stepId]) project.steps[stepId] = { checks: {}, notes: "", done: false };
+    var r = project.steps[stepId];
+    if (!r.checks) r.checks = {};
+    return r;
+  }
+
+  function newId() { return "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7); }
+
+  function createProject(title) {
+    var p = { id: newId(), title: title, createdAt: new Date().toISOString(), steps: {} };
+    state.projects.push(p);
+    state.activeProjectId = p.id;
+    save();
+    return p;
+  }
+
+  // ---------- Helpers ----------
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function paras(text) {
+    return String(text).split(/\n\s*\n/).map(function (t) { return "<p>" + esc(t).replace(/\n/g, "<br>") + "</p>"; }).join("");
+  }
+  function draftBadge(flag) { return flag ? ' <span class="badge badge-draft">Draft, needs review</span>' : ""; }
+  function readySteps() { return STEPS.filter(function (s) { return s.status === "ready"; }); }
+  function stepIndex(id) { for (var i = 0; i < STEPS.length; i++) if (STEPS[i].id === id) return i; return -1; }
+
+  function stepStatus(project, step) {
+    if (step.status !== "ready") return "soon";
+    var r = project && project.steps && project.steps[step.id];
+    if (!r) return "not";
+    if (r.done) return "done";
+    var anyCheck = step.checklist.some(function (c) { return r.checks && r.checks[c.id]; });
+    if (anyCheck || (r.notes && r.notes.trim())) return "progress";
+    return "not";
+  }
+  var STATUS_LABEL = { not: "Not started", progress: "In progress", done: "Done", soon: "Coming soon" };
+  var STATUS_BADGE = { not: "badge-not", progress: "badge-progress", done: "badge-done", soon: "badge-soon" };
+  function statusBadge(st) { return '<span class="badge ' + STATUS_BADGE[st] + '">' + STATUS_LABEL[st] + "</span>"; }
+
+  function countChecked(project, step) {
+    var r = project && project.steps && project.steps[step.id];
+    if (!r || !r.checks) return 0;
+    return step.checklist.filter(function (c) { return r.checks[c.id]; }).length;
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  // ---------- Project switcher ----------
+  function renderProjectSelect() {
+    var sel = document.getElementById("projectSelect");
+    var p = activeProject();
+    if (!state.projects.length) {
+      sel.innerHTML = "<option>No book yet</option>";
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
+    sel.innerHTML = state.projects.map(function (x) {
+      return '<option value="' + esc(x.id) + '"' + (p && x.id === p.id ? " selected" : "") + ">" + esc(x.title) + "</option>";
+    }).join("");
+  }
+
+  document.getElementById("projectSelect").addEventListener("change", function (e) {
+    state.activeProjectId = e.target.value;
+    save();
+    render();
+    toast("Switched to " + activeProject().title);
+  });
+
+  // ---------- Home ----------
+  function renderWelcome() {
+    main.innerHTML =
+      '<section class="hero"><h1>' + esc(SETTINGS.title) + "</h1><p>" + esc(SETTINGS.tagline) + "</p></section>" +
+      '<section class="welcome"><h2>Start with your first book</h2>' +
+      "<p>Create a project for the book you are working on. You can add more books later, and each one keeps its own progress and notes.</p>" +
+      '<form id="welcomeForm" class="field"><label for="welcomeName">Working title</label>' +
+      '<div class="row"><input id="welcomeName" type="text" autocomplete="off" placeholder="For example: The Retirement Couple\'s Playbook" required>' +
+      '<button class="btn btn-primary" type="submit">Create</button></div></form></section>';
+    document.getElementById("welcomeForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = document.getElementById("welcomeName").value.trim();
+      if (!v) return;
+      createProject(v);
+      render();
+    });
+  }
+
+  function renderHome() {
+    var p = activeProject();
+    if (!p) return renderWelcome();
+    var ready = readySteps();
+    var done = ready.filter(function (s) { return stepStatus(p, s) === "done"; }).length;
+    var totalTasks = 0, checked = 0;
+    ready.forEach(function (s) { totalTasks += s.checklist.length; checked += countChecked(p, s); });
+    var pct = ready.length ? Math.round((done / ready.length) * 100) : 0;
+    var nextStep = STEPS.filter(function (s) { return s.status === "ready" && stepStatus(p, s) !== "done"; })[0];
+
+    var html = '<section class="hero"><h1>' + esc(p.title) + "</h1><p>" + esc(SETTINGS.tagline) + "</p></section>";
+    html += '<section class="progress-card" aria-label="Overall progress">' +
+      '<div class="progress-label"><span>Overall progress</span><span id="pctText">' + pct + "%</span></div>" +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div>' +
+      '<p class="progress-sub" id="progressSub">' + done + " of " + ready.length + " steps done. " + checked + " of " + totalTasks + " tasks checked.</p>" +
+      (nextStep ? '<p style="margin:14px 0 0"><a class="btn btn-primary" href="#/step/' + esc(nextStep.id) + '">' +
+        (stepStatus(p, nextStep) === "not" && done === 0 ? "Start" : "Continue") + " with Step " + (stepIndex(nextStep.id) + 1) + "</a></p>" :
+        '<p style="margin:14px 0 0;font-weight:600;color:var(--done)">Every available step is done. New steps will appear here as the system grows.</p>') +
+      "</section>";
+
+    html += '<h2>Your path</h2><ol class="path">';
+    STEPS.forEach(function (s, i) {
+      var st = stepStatus(p, s);
+      var meta = s.status === "ready" ? countChecked(p, s) + " of " + s.checklist.length + " tasks" : "Not built yet";
+      var inner = '<span class="step-num" aria-hidden="true">' + (st === "done" ? "&#10003;" : (i + 1)) + "</span>" +
+        '<span class="step-main"><span class="step-title">Step ' + (i + 1) + ": " + esc(s.title) + "</span>" +
+        '<span class="step-meta">' + statusBadge(st) + " " + meta + "</span></span>";
+      if (s.status === "ready") {
+        html += '<li><a class="step-card status-' + st + '" href="#/step/' + esc(s.id) + '" data-step="' + esc(s.id) + '">' + inner + '<span class="chev" aria-hidden="true">&rsaquo;</span></a></li>';
+      } else {
+        html += '<li><div class="step-card soon" data-step="' + esc(s.id) + '">' + inner + "</div></li>";
+      }
+    });
+    html += "</ol>";
+    html += '<p class="more-soon">More steps are coming soon. They will appear here as the system grows.</p>';
+    main.innerHTML = html;
+  }
+
+  // ---------- Step screen ----------
+  function promptHtml(pr) {
+    var body = esc(pr.text).replace(/\[[^\]\n]+\]/g, function (m) { return "<mark>" + m + "</mark>"; });
+    return '<div class="prompt">' +
+      '<div class="prompt-head"><h3>' + esc(pr.title) + draftBadge(pr.draft) + "</h3>" + (pr.intro ? "<p>" + esc(pr.intro) + "</p>" : "") + "</div>" +
+      '<div class="prompt-actions">' +
+      '<button type="button" class="btn btn-primary btn-small" data-copy="' + esc(pr.id) + '">Copy prompt</button>' +
+      (pr.link ? '<a class="btn btn-ghost btn-small" href="' + esc(pr.link.url) + '" target="_blank" rel="noopener">' + esc(pr.link.label) + "</a>" : "") +
+      "</div><pre>" + body + "</pre></div>";
+  }
+
+  function renderStep(id) {
+    var p = activeProject();
+    if (!p) return renderWelcome();
+    var i = stepIndex(id);
+    if (i < 0) { location.hash = "#/"; return; }
+    var s = STEPS[i];
+    var prev = STEPS[i - 1], next = STEPS[i + 1];
+    var navHtml = '<nav class="nav" aria-label="Step navigation">' +
+      (prev ? '<a class="btn btn-ghost" href="#/step/' + esc(prev.id) + '">&lsaquo; Back</a>' : '<a class="btn btn-ghost" href="#/">&lsaquo; All steps</a>') +
+      (next ? '<a class="btn btn-primary" href="#/step/' + esc(next.id) + '">Next &rsaquo;</a>' : '<a class="btn btn-primary" href="#/">Finish &rsaquo;</a>') +
+      "</nav>";
+
+    var head = '<div class="crumbs"><a href="#/">&lsaquo; All steps</a></div>' +
+      '<header class="step-head"><div class="eyebrow">Step ' + (i + 1) + " of " + STEPS.length + "</div>" +
+      '<h1 id="stepTitle" tabindex="-1">' + esc(s.title) + "</h1>";
+
+    if (s.status !== "ready") {
+      main.innerHTML = head + '<div class="head-row">' + statusBadge("soon") + "</div></header>" +
+        '<section class="section"><p>This step is not built yet. It will appear here once it is added to the system. It does not count against your progress.</p></section>' + navHtml;
+      focusTitle();
+      return;
+    }
+
+    var r = stepRecord(p, s.id);
+    var st = stepStatus(p, s);
+    var html = head + '<div class="head-row" id="statusRow">' + statusBadge(st) + "</div></header>";
+
+    html += '<section class="section"><h2>Why this matters' + draftBadge(s.why.draft) + "</h2>" + paras(s.why.text) + "</section>";
+    html += '<section class="section"><h2>What you need before you start' + draftBadge(s.before.draft) + "</h2>" + paras(s.before.text) + "</section>";
+
+    html += '<section class="section"><h2>Action checklist</h2><ul class="checklist">';
+    s.checklist.forEach(function (c) {
+      var cid = "chk-" + c.id;
+      html += '<li class="check-item"><label class="check-row" for="' + esc(cid) + '">' +
+        '<input type="checkbox" id="' + esc(cid) + '" data-check="' + esc(c.id) + '"' + (r.checks[c.id] ? " checked" : "") + ">" +
+        '<span class="check-text"><span class="check-title">' + esc((c.number ? c.number + " " : "") + c.title) + "</span>" +
+        (c.detail && c.detail.draft ? draftBadge(true) : "") + "</span></label>";
+      var body = "";
+      if (c.detail) body += paras(c.detail.text);
+      (c.prompts || []).forEach(function (pr) { body += promptHtml(pr); });
+      if (c.next) body += '<p class="next-note">Next: ' + esc(c.next.text) + draftBadge(c.next.draft) + "</p>";
+      if (body) html += '<div class="check-body">' + body + "</div>";
+      html += "</li>";
+    });
+    html += "</ul></section>";
+
+    (s.callouts || []).forEach(function (co) {
+      html += '<section class="section callout"><h2>' + esc(co.label) + draftBadge(co.draft) + "</h2>" + paras(co.text) + "</section>";
+    });
+
+    if (s.tools && s.tools.length) {
+      html += '<section class="section"><h2>Tools and links</h2><ul class="tools">';
+      s.tools.forEach(function (t) {
+        html += "<li>" + (t.url ? '<a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.label) + " &#8599;</a>" : '<span class="tool-label">' + esc(t.label) + "</span>") +
+          draftBadge(t.draft) + (t.note ? '<span class="tool-note">' + esc(t.note) + "</span>" : "") + "</li>";
+      });
+      html += "</ul></section>";
+    }
+
+    html += '<section class="section section-done"><h2>Done when' + draftBadge(s.doneWhen.draft) + "</h2>" + paras(s.doneWhen.text) +
+      '<div class="mark-done"><p class="ready-hint" id="readyHint"></p>' +
+      '<button type="button" class="btn ' + (r.done ? "btn-ghost" : "btn-primary") + '" id="doneBtn">' + (r.done ? "Mark as not done" : "Mark this step done") + "</button></div></section>";
+
+    html += '<section class="section"><h2><label for="notes">Your notes</label></h2>' +
+      '<textarea id="notes" placeholder="Decisions, links, numbers, and ideas for this book.">' + esc(r.notes || "") + "</textarea>" +
+      '<div class="saved-note" id="savedNote" aria-live="polite"></div></section>';
+
+    html += navHtml;
+    main.innerHTML = html;
+    updateReadyHint(p, s);
+    focusTitle();
+  }
+
+  function updateReadyHint(p, s) {
+    var r = stepRecord(p, s.id);
+    var hint = document.getElementById("readyHint");
+    var row = document.getElementById("statusRow");
+    if (row) row.innerHTML = statusBadge(stepStatus(p, s));
+    if (!hint) return;
+    var all = countChecked(p, s) === s.checklist.length;
+    hint.textContent = r.done ? "Nice work. This step is done." : (all ? "Every task is checked. Confirm the result above, then mark this step done." : "");
+  }
+
+  function focusTitle() {
+    window.scrollTo(0, 0);
+    var t = document.getElementById("stepTitle");
+    if (t) t.focus({ preventScroll: true });
+  }
+
+  // ---------- Step interactions (event delegation) ----------
+  main.addEventListener("change", function (e) {
+    var id = e.target.getAttribute("data-check");
+    if (!id) return;
+    var p = activeProject();
+    var s = STEPS[stepIndex(currentStepId())];
+    var r = stepRecord(p, s.id);
+    if (e.target.checked) r.checks[id] = true; else delete r.checks[id];
+    save();
+    updateReadyHint(p, s);
+  });
+
+  var savedTimer;
+  main.addEventListener("input", function (e) {
+    if (e.target.id !== "notes") return;
+    var p = activeProject();
+    var s = STEPS[stepIndex(currentStepId())];
+    stepRecord(p, s.id).notes = e.target.value;
+    save();
+    updateReadyHint(p, s);
+    var n = document.getElementById("savedNote");
+    n.textContent = "Saving...";
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(function () { n.textContent = storageOk ? "Saved" : "Not saved. Use Export to keep a copy."; }, 400);
+  });
+
+  main.addEventListener("click", function (e) {
+    var copyBtn = e.target.closest("[data-copy]");
+    if (copyBtn) {
+      var pid = copyBtn.getAttribute("data-copy");
+      var pr = null;
+      STEPS.forEach(function (s) { (s.checklist || []).forEach(function (c) { (c.prompts || []).forEach(function (x) { if (x.id === pid) pr = x; }); }); });
+      if (pr) copyText(pr.text, copyBtn);
+      return;
+    }
+    if (e.target.id === "doneBtn") {
+      var p = activeProject();
+      var s = STEPS[stepIndex(currentStepId())];
+      var r = stepRecord(p, s.id);
+      if (!r.done && countChecked(p, s) < s.checklist.length) {
+        if (!confirm("Some tasks are not checked yet. Mark this step done anyway?")) return;
+      }
+      r.done = !r.done;
+      save();
+      toast(r.done ? "Step " + (stepIndex(s.id) + 1) + " marked done" : "Step marked as not done");
+      renderStep(s.id);
+    }
+  });
+
+  function copyText(text, btn) {
+    function ok() {
+      var old = btn.textContent;
+      btn.textContent = "Copied";
+      toast("Prompt copied. Paste it into Claude.");
+      setTimeout(function () { btn.textContent = old; }, 1800);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var done = false;
+      try { done = document.execCommand("copy"); } catch (e) { done = false; }
+      document.body.removeChild(ta);
+      if (done) ok(); else toast("Copy did not work here. Select the prompt text and copy it by hand.");
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  // ---------- Projects dialog ----------
+  var dlg = document.getElementById("projectsDialog");
+  function renderProjectList() {
+    var list = document.getElementById("projectList");
+    if (!state.projects.length) { list.innerHTML = '<li class="muted">No book projects yet.</li>'; return; }
+    list.innerHTML = state.projects.map(function (x) {
+      var isActive = x.id === state.activeProjectId;
+      return '<li data-pid="' + esc(x.id) + '"><span class="pname">' + esc(x.title) +
+        (isActive ? ' <span class="pactive">Open now</span>' : "") + "</span>" +
+        (isActive ? "" : '<button type="button" class="btn btn-ghost btn-small" data-act="open">Open</button>') +
+        '<button type="button" class="btn btn-ghost btn-small" data-act="rename">Rename</button>' +
+        '<button type="button" class="btn btn-danger btn-small" data-act="delete">Delete</button></li>';
+    }).join("");
+  }
+  document.getElementById("manageBtn").addEventListener("click", function () {
+    renderProjectList();
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  });
+  document.getElementById("projectList").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    var pid = btn.closest("li").getAttribute("data-pid");
+    var proj = state.projects.filter(function (x) { return x.id === pid; })[0];
+    if (!proj) return;
+    var act = btn.getAttribute("data-act");
+    if (act === "open") {
+      state.activeProjectId = pid;
+    } else if (act === "rename") {
+      var v = prompt("New title for this book:", proj.title);
+      if (!v || !v.trim()) return;
+      proj.title = v.trim();
+    } else if (act === "delete") {
+      if (!confirm('Delete "' + proj.title + '" and all its progress and notes? Export first if you want a backup.')) return;
+      state.projects = state.projects.filter(function (x) { return x.id !== pid; });
+      if (state.activeProjectId === pid) state.activeProjectId = state.projects[0] ? state.projects[0].id : null;
+    }
+    save();
+    renderProjectList();
+    render();
+  });
+  function addProjectFromDialog() {
+    var input = document.getElementById("newProjectName");
+    var v = input.value.trim();
+    if (!v) { input.focus(); return; }
+    createProject(v);
+    input.value = "";
+    renderProjectList();
+    render();
+    toast("Created " + v);
+  }
+  document.getElementById("addProjectBtn").addEventListener("click", addProjectFromDialog);
+  document.getElementById("newProjectName").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); addProjectFromDialog(); }
+  });
+
+  // ---------- Export / Import ----------
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var payload = { app: "book-writing-profit-system", exportVersion: 1, exportedAt: new Date().toISOString(), data: state };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "book-writing-progress-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast("Backup downloaded");
+  });
+
+  var fileInput = document.getElementById("importFile");
+  document.getElementById("importBtn").addEventListener("click", function () { fileInput.value = ""; fileInput.click(); });
+  fileInput.addEventListener("change", function () {
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var incoming;
+      try {
+        var parsed = JSON.parse(reader.result);
+        incoming = parsed && parsed.data ? parsed.data : parsed;
+      } catch (e) { incoming = null; }
+      if (!isValidState(incoming)) { toast("That file is not a progress backup from this walkthrough."); return; }
+      var names = incoming.projects.map(function (x) { return x.title; }).join(", ");
+      if (!confirm("Import " + incoming.projects.length + " book project(s): " + names + "?\n\nA book that is already here will be replaced by the version in the file. Other books stay as they are.")) return;
+      incoming.projects.forEach(function (ip) {
+        var idx = -1;
+        state.projects.forEach(function (x, k) { if (x.id === ip.id) idx = k; });
+        if (idx >= 0) state.projects[idx] = ip; else state.projects.push(ip);
+      });
+      if (incoming.activeProjectId && state.projects.some(function (x) { return x.id === incoming.activeProjectId; })) {
+        state.activeProjectId = incoming.activeProjectId;
+      } else if (!state.activeProjectId && state.projects[0]) {
+        state.activeProjectId = state.projects[0].id;
+      }
+      save();
+      render();
+      toast("Progress imported");
+    };
+    reader.readAsText(f);
+  });
+
+  // ---------- Router ----------
+  function currentStepId() {
+    var m = location.hash.match(/^#\/step\/([a-z0-9-]+)/);
+    return m ? m[1] : null;
+  }
+  function render() {
+    activeProject();
+    renderProjectSelect();
+    var id = currentStepId();
+    if (id) renderStep(id); else renderHome();
+    document.title = (id && stepIndex(id) >= 0 ? STEPS[stepIndex(id)].title + " | " : "") + SETTINGS.title;
+  }
+  window.addEventListener("hashchange", render);
+  render();
+  if (!storageOk) toast("This browser is not saving your progress. Use Export to keep a copy.");
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="{{THEME_COLOR}}">
+<title>{{TITLE}}</title>
+<style>
+/*{{CSS_VARS}}*/
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/" id="brand">{{TITLE}}</a>
+    <div class="project-switch">
+      <label for="projectSelect" class="sr-only">Book project</label>
+      <select id="projectSelect" aria-label="Book project"></select>
+      <button type="button" class="btn btn-ghost" id="manageBtn" aria-haspopup="dialog">Projects</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="foot-actions">
+      <button type="button" class="btn btn-ghost" id="exportBtn">Export progress</button>
+      <button type="button" class="btn btn-ghost" id="importBtn">Import progress</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <p class="foot-note">Your progress is saved in this browser on this device. Export a backup now and then, or to move to another device.</p>
+  </div>
+</footer>
+
+<dialog id="projectsDialog" aria-labelledby="projectsTitle">
+  <form method="dialog" class="dialog-body" id="projectsForm">
+    <h2 id="projectsTitle">Book projects</h2>
+    <p class="muted">Each book has its own progress and notes.</p>
+    <ul class="project-list" id="projectList"></ul>
+    <div class="field">
+      <label for="newProjectName">New book title</label>
+      <div class="row">
+        <input type="text" id="newProjectName" autocomplete="off" placeholder="Working title">
+        <button type="button" class="btn btn-primary" id="addProjectBtn">Add</button>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="submit" class="btn btn-ghost" value="close">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="appData">{{DATA_JSON}}</script>
+<script>
+//{{APP_JS}}
+</script>
+</body>
+</html>

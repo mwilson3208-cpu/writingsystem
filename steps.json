@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "sourceMap": "maps/2026-11-27-book-writing-profit-system.webp",
+  "steps": [
+    {
+      "id": "niche-research",
+      "status": "ready",
+      "title": "Book Niche Research",
+      "why": {
+        "text": "Find the nonfiction niches readers are already paying for and searching for, before you write a word. Amazon shows what people buy. Google Trends shows whether interest is rising, flat, or fading. Keep a niche only if it passes both.",
+        "draft": false
+      },
+      "before": {
+        "text": "You need Google Chrome on a desktop with the Claude in Chrome extension installed and pinned (it requires a paid Claude plan), a spreadsheet or buildin.ai page for your results, and three to five topics you have real experience in. For every prompt: open the link, open the Claude side panel, paste the prompt, replace everything in [BRACKETS], and copy the table Claude returns into your tracker before you move on.",
+        "draft": false
+      },
+      "checklist": [
+        {
+          "id": "niche-candidate-list",
+          "number": "1.1",
+          "title": "Build your candidate list from Amazon's nonfiction lists",
+          "detail": null,
+          "prompts": [
+            {
+              "id": "prompt-1a-best-seller-scan",
+              "title": "Prompt 1A: Best seller scan",
+              "intro": "Start with what is selling right now. Your goal is a list of 10 specific niches. A niche is a topic plus a reader, not a broad category. Open Kindle Nonfiction Best Sellers, then paste this into the Claude in Chrome side panel.",
+              "link": {
+                "label": "Open Kindle Nonfiction Best Sellers",
+                "url": "https://www.amazon.com/Best-Sellers-Kindle-Store-Nonfiction/zgbs/digital-text/157325011"
+              },
+              "text": "I am researching nonfiction book niches for self-publishing. Work only on Amazon.com. Do not sign in, add anything to a cart, or buy anything.\n\nStart at https://www.amazon.com/Best-Sellers-Kindle-Store-Nonfiction/zgbs/digital-text/157325011\n\n1. Read the full Top 100 list on both pages. Note each book's rank, title, author, price, and number of ratings.\n2. In the left sidebar, open each of these Nonfiction subcategories one at a time and read its top 50 books. Use the closest matching names in the sidebar: [LIST 3 TO 5 SUBCATEGORIES THAT MATCH YOUR EXPERTISE, FOR EXAMPLE: BUSINESS, SELF-HELP, HEALTH]\n3. Group every book you saw into specific niches. A niche is a topic plus a reader, such as \"retirement planning for couples over 50\", not \"personal finance\".\n4. Ignore celebrity memoirs, books tied to a news event, and anything that sells only because of who the author is.\n\nReturn a table with these columns: Niche | Number of books seen | 2 or 3 example titles | Typical Kindle price | Lowest and highest rating count\n\nSort the table by number of books seen. Then list the 10 niches that look most open to a new self-published author, with a one-line reason for each.",
+              "draft": false
+            },
+            {
+              "id": "prompt-1b-fresh-demand-check",
+              "title": "Prompt 1B: Fresh demand check",
+              "intro": "This confirms your niches have recent activity and surfaces topics you missed. Run it in the same side panel.",
+              "link": null,
+              "text": "I am researching nonfiction book niches for self-publishing. Work only on Amazon.com. Do not sign in or buy anything.\n\n1. Go to https://www.amazon.com/gp/new-releases/digital-text/154606011/ and click Nonfiction in the left sidebar. Read the top 50 new releases.\n2. Go to https://www.amazon.com/gp/movers-and-shakers/digital-text and read the full list. Keep only the nonfiction titles.\n\nHere are my candidate niches:\n[PASTE YOUR 10 NICHES FROM PROMPT 1A]\n\nTell me:\n- Which of my niches show up in new releases or movers, with the titles that prove it\n- Any nonfiction topic not on my list that appears 3 or more times\n- Which of my niches show no fresh activity at all\n\nReturn a table: Niche | New release titles | Movers and Shakers titles | Verdict (Active, Quiet, or New find)",
+              "draft": false
+            }
+          ],
+          "next": {
+            "text": "Carry your best five to eight niches into 1.2.",
+            "draft": false
+          }
+        },
+        {
+          "id": "niche-buyer-phrases",
+          "number": "1.2",
+          "title": "Find the phrases buyers type into Amazon",
+          "detail": {
+            "text": "Type each of your five to eight niches into the Amazon search bar and write down the phrases Amazon suggests as you type. These are the words real buyers use. Record the strongest phrases for each niche in your tracker.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "niche-demand-competition",
+          "number": "1.3",
+          "title": "Check demand and competition for each keyword",
+          "detail": {
+            "text": "Search each phrase and study the top results. Note the Best Sellers Rank, the number of ratings, and how many of the results are strong, recent books. You want proof that people buy, with room left for a new author.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "niche-google-trends",
+          "number": "1.4",
+          "title": "Validate each niche in Google Trends",
+          "detail": {
+            "text": "Enter each niche in Google Trends with a five-year view. Note whether interest is rising, flat, or fading. Drop any niche that is clearly fading.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "niche-rising-searches",
+          "number": "1.5",
+          "title": "Pull rising searches to find your book angle",
+          "detail": {
+            "text": "For each niche that survived, open the related queries in Google Trends and look at the Rising list. Note any search that points to a specific reader or problem. That is often where your book angle is hiding.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "niche-score-pick",
+          "number": "1.6",
+          "title": "Score the niches and pick one",
+          "detail": {
+            "text": "Score each niche on the scorecard in the attached guide. Pick the one with the highest score that also clears the bar in Done when below.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        }
+      ],
+      "callouts": [
+        {
+          "label": "Read the numbers with care",
+          "text": "The thresholds in this step are starting benchmarks, not Amazon rules. Best Sellers Rank and Google Trends are both relative measures. Amazon is your proof that people pay. Google Trends is your proof that interest will last. Spot-check two or three books from each table yourself. The attached guide has the full notes.",
+          "draft": false
+        }
+      ],
+      "tools": [
+        {
+          "label": "Kindle Nonfiction Best Sellers",
+          "url": "https://www.amazon.com/Best-Sellers-Kindle-Store-Nonfiction/zgbs/digital-text/157325011",
+          "note": "Used in Prompt 1A.",
+          "draft": false
+        },
+        {
+          "label": "Kindle New Releases",
+          "url": "https://www.amazon.com/gp/new-releases/digital-text/154606011/",
+          "note": "Used in Prompt 1B.",
+          "draft": false
+        },
+        {
+          "label": "Kindle Movers and Shakers",
+          "url": "https://www.amazon.com/gp/movers-and-shakers/digital-text",
+          "note": "Used in Prompt 1B.",
+          "draft": false
+        },
+        {
+          "label": "Google Trends",
+          "url": "https://trends.google.com/",
+          "note": "Used in 1.4 and 1.5.",
+          "draft": true
+        },
+        {
+          "label": "Claude in Chrome extension",
+          "url": "https://claude.ai/chrome",
+          "note": "Requires a paid Claude plan. Install it and pin it to your toolbar.",
+          "draft": true
+        },
+        {
+          "label": "Buildin",
+          "url": "https://buildin.ai/",
+          "note": "Or use any spreadsheet as your tracker.",
+          "draft": true
+        },
+        {
+          "label": "Guide: Nonfiction Niche Demand Research, Amazon and Google Trends",
+          "url": null,
+          "note": "Attached to Book Niche Research in your mind map. It holds the full notes and the scorecard.",
+          "draft": true
+        }
+      ],
+      "doneWhen": {
+        "text": "One niche scores 26 or higher on the scorecard and has no 1 on Amazon demand or author fit. If nothing clears that bar, go back to 1.2 and test a narrower reader or problem.",
+        "draft": false
+      }
+    },
+    {
+      "id": "blueprint",
+      "status": "ready",
+      "title": "Book and Course Blueprint",
+      "why": {
+        "text": "Turn your winning niche into a one-page blueprint. It names the reader, the promise, the title, and what goes in the book versus the free course.",
+        "draft": false
+      },
+      "before": {
+        "text": "Have your winning niche from Step 1, its scorecard, and your Amazon and Google Trends tables in your tracker. Keep the top three to five books in your niche open in another tab. You will study them in 2.1.",
+        "draft": true
+      },
+      "checklist": [
+        {
+          "id": "blueprint-competitor-gaps",
+          "number": "2.1",
+          "title": "Find the gaps in competing books",
+          "detail": {
+            "text": "Read the descriptions, tables of contents, and three-star reviews of the top books in your niche. List what readers say is missing, confusing, or out of date. Those gaps are your opening.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "blueprint-reader-promise",
+          "number": "2.2",
+          "title": "Lock the reader and the promise",
+          "detail": {
+            "text": "Write one sentence that names your specific reader and one sentence that states the result they get by the last page. Make both concrete enough that the wrong reader can tell the book is not for them.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "blueprint-title",
+          "number": "2.3",
+          "title": "Choose the title and subtitle",
+          "detail": {
+            "text": "Draft several title and subtitle pairs. Use the buyer phrases from 1.2 in the subtitle where they fit naturally. Pick the pair that states the promise most clearly.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "blueprint-book-course-split",
+          "number": "2.4",
+          "title": "Split the book and the course",
+          "detail": {
+            "text": "Make a two-column table: what goes in the book and what goes in the free course. The book delivers the promise on its own. The course adds the tools, templates, walkthroughs, or support that work better online. Nothing appears in both columns.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "blueprint-one-page",
+          "number": "2.5",
+          "title": "Write the one-page blueprint",
+          "detail": {
+            "text": "Put it all on one page: the reader, the promise, the title and subtitle, the gaps you will fill, and the book and course table. This page guides every step that follows.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        }
+      ],
+      "callouts": [],
+      "tools": [
+        {
+          "label": "Claude",
+          "url": "https://claude.ai/",
+          "note": "Use one chat for this step. You will keep using it in Step 3.",
+          "draft": true
+        }
+      ],
+      "doneWhen": {
+        "text": "You can say the reader, the promise, and the course in one sentence each, and nothing appears on both sides of the book and course table.",
+        "draft": false
+      }
+    },
+    {
+      "id": "outline",
+      "status": "ready",
+      "title": "Outline",
+      "why": {
+        "text": "Turn the blueprint into a chapter-by-chapter outline that delivers the promise and places the course invitation where it helps the reader.",
+        "draft": false
+      },
+      "before": {
+        "text": "Have your one-page blueprint from Step 2. Run all four prompts in the same Claude chat you used for Step 2, or paste the blueprint into a new chat first.",
+        "draft": false
+      },
+      "checklist": [
+        {
+          "id": "outline-chapter-map",
+          "number": "3.1",
+          "title": "Build the chapter map",
+          "detail": {
+            "text": "List the chapters in order, each with a working title and the one job it does for the reader. The sequence should move the reader from where they start to the promise.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "outline-chapter-detail",
+          "number": "3.2",
+          "title": "Detail each chapter",
+          "detail": {
+            "text": "Under each chapter, add the main points, the example or story you will use, and the action the reader takes before moving on.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "outline-course-invitations",
+          "number": "3.3",
+          "title": "Place the course invitations",
+          "detail": {
+            "text": "Mark where the course helps the reader most: at the front of the book, inside three to five chapters where a tool or walkthrough adds real value, and at the end. Write one line for each that says what the reader gets.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        },
+        {
+          "id": "outline-stress-test",
+          "number": "3.4",
+          "title": "Stress-test the outline",
+          "detail": {
+            "text": "Check the outline against your blueprint. Cut or merge any chapter without a clear job. Confirm the book delivers the promise even if the reader never opens the course.",
+            "draft": true
+          },
+          "prompts": [],
+          "next": null
+        }
+      ],
+      "callouts": [
+        {
+          "label": "Prompts for this step",
+          "text": "Your map mentions four prompts for this step. They are not in the current map export, so they will appear here once they are added.",
+          "draft": true
+        }
+      ],
+      "tools": [
+        {
+          "label": "Claude",
+          "url": "https://claude.ai/",
+          "note": "Use the same chat you used for Step 2, or start a new one and paste in your blueprint.",
+          "draft": true
+        }
+      ],
+      "doneWhen": {
+        "text": "Every chapter has one job, the outline delivers the promise without the course, and the course is mentioned at the front, inside three to five chapters, and at the end.",
+        "draft": false
+      }
+    }
+  ]
+}

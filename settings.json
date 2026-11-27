@@ -1,0 +1,23 @@
+{
+  "title": "Book Writing Profit System",
+  "tagline": "Your step-by-step path from niche to published book and free course.",
+  "storageKey": "bwps-progress-v1",
+  "colors": {
+    "background": "#f6f4ef",
+    "surface": "#ffffff",
+    "surfaceAlt": "#efece4",
+    "text": "#1c1b19",
+    "textMuted": "#55524b",
+    "border": "#d6d1c4",
+    "accent": "#1f5f5b",
+    "accentText": "#ffffff",
+    "accentSoft": "#dcebe9",
+    "done": "#2f6b2f",
+    "doneSoft": "#e1eedd",
+    "progress": "#8a5a00",
+    "progressSoft": "#f6ead2",
+    "draft": "#8a3b12",
+    "draftSoft": "#fbe4d6",
+    "focus": "#c2410c"
+  }
+}
